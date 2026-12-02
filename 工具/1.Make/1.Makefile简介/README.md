@@ -9,29 +9,49 @@ Makefile是一个文件，它包含了编译的规则，它告诉Make如何编�
 ## 语法
 
 ```makefile
-目标文件: 依赖文件
+目标: 依赖
 	命令
 ```
 
-- 规则文件：要生成的文件
-- 依赖文件 (可选)：生成规则文件所需要的文件
-- 命令：生成规则文件所需要的命令
+- 目标：要执行的操作或任务
+- 依赖 (可选)：生成目标所需要的依赖，它允许以下类型
+	- 文件
+	- 其他目标
+- 命令：要执行的命令
+- 规则 = 目标 + 依赖(可选) + 命令(可选)
 
 ## 代码示例
+
+假设现在有一个 `main.c` 文件
+
+```c
+#include <stdio.h>
+
+int main() {
+	printf("Hello World!\n");
+	return 0;
+}
+```
+
+如果要编译 `main.c` 文件，只需要执行 `gcc main.c -o main` 命令
+
+但如果我们有多个文件，甚至生成动态链接库，单独使用命令行就比较麻烦了
+
+那么此时就需要使用一个构建系统来提升构建效率，这里使用 Makefile
 
 ### 配置一般规则
 
 假设现在要编译 [main.c](main.c) 文件
 
 ```makefile
-main: main
+main: main.c
 	gcc -o main main.c
 ```
 
 执行 `make main` 命令
 
 ```bash
-make main
+$ make main
 gcc -o main main.c
 ```
 
@@ -49,7 +69,7 @@ main: main.c test.c
 执行 `make main` 命令
 
 ```bash
-make main
+$ make main
 gcc -o main main.c test.c
 ```
 
@@ -68,20 +88,22 @@ test.o: test.c
 执行 `make main` 命令
 
 ```bash
-make main
+$ make main
 gcc -c test.c -o test.o
 gcc -o main main.c test.o
 ```
 
 ### 配置默认规则
 
-使用 `all` 作为默认规则
+在 Make 中，默认目标是 Makefile 中第一个出现的目标，特殊目标 (以 `.` 开头，如 `.SUFFIXES`) 除外
+
+我们通常把 `all` 放在第一个作为默认目标
 
 ```makefile
 all: main
 
 main: main.c test.o
-	gcc -o main main.c
+	gcc -o main main.c test.o
 
 test.o: test.c
 	gcc -c test.c -o test.o
@@ -90,9 +112,9 @@ test.o: test.c
 此时可以直接执行 `make` 命令
 
 ```bash
-make
+$ make
 gcc -c test.c -o test.o
-gcc -o main main.c
+gcc -o main main.c test.o
 ```
 
 ### 配置变量
@@ -116,35 +138,75 @@ CC = gcc
 all: main
 
 main: main.c test.o
-	$(CC) -o main main.c
+	$(CC) -o main main.c test.o
 ```
 
 执行 `make` 命令
 ```bash
-make
-gcc -o main main.c
+$ make
+gcc -o main main.c test.o
 ```
 
 ### 清理
 
-使用 `clean` 作为清理规则
+使用 `clean` 作为清理目标
 
 ```makefile
 all: main
 
 main: main.c test.o
-	gcc -o main main.c
+	gcc -o main main.c test.o
 
 test.o: test.c
 	gcc -c test.c -o test.o
 
 clean:
-	rm -f main test.o
+	$(RM) main test.o
 ```
+
+- `RM` 是 Make 内置的变量，它默认值是 `rm -f`
+
 执行 `make clean` 命令
 
 ```bash
-make clean
+$ make clean
 rm -f main test.o
 ```
 此时 `main` 和 `test.o` 文件都被删除了
+
+### 设置伪目标
+
+伪目标是指那些不是文件，而是操作或任务的目标
+
+假设现在项目文件夹里面有个叫 `clean` 的文件
+
+```bash
+$ touch clean
+```
+如果此时执行 `make clean` 命令
+
+```bash
+$ make clean
+make: 'clean' is up to date.
+```
+
+可以看到，`clean` 对应的命令没有被执行
+
+这是因为 Make 默认把目标当作文件，它会先检查**与目标同名的文件**是否存在或者是否过期，如果存在或未过期，就不会执行目标对应的命令
+
+为解决这个问题，我们需要把 `clean` 声明为伪目标
+
+```makefile
+.PHONY: clean
+```
+
+- `.PHONY` 是 Make 内置的特殊目标 (special target)，用来把列出的目标声明为伪目标
+
+再执行 `make clean` 命令
+
+```bash
+$ make clean
+rm -f main test.o
+```
+
+即使 `clean` 文件存在，也会执行 `clean` 目标对应的命令——删除 `main` 和 `test.o` 文件

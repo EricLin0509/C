@@ -6,4 +6,6 @@ all: main
 	$(CC) -o $@ $^
 
 clean:
-	rm -rf *.o main
+	$(RM) *.o main
+
+.PHONY: all clean

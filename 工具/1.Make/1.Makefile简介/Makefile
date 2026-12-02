@@ -9,4 +9,6 @@ test.o: test.c
 	$(CC) -c test.c -o test.o
 
 clean:
-	rm -f main test.o
+	$(RM) main test.o
+
+.PHONY: all clean
