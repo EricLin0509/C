@@ -72,7 +72,7 @@ print_lib_src:
 	@echo LIB_SRC = $(LIB_SRC)
 ```
 
-其中 `@` 表示不输出命令本身，只输出命令执行的结果
+- `@` 表示不输出命令本身，只输出命令执行的结果
 
 运行 `make print_lib_src` 即可查看所有库源文件的路径：
 
@@ -113,7 +113,7 @@ clean:
 .PHONY: all watch clean print_lib_src
 ```
 
-其中 `$(wildcard $(SRC)/*)` 会列出 `src` 下的所有条目 (含各子目录)，所以 `$(SRC):$(wildcard $(SRC)/*)` 相当于把 `SRC` 及其所有子目录一并加入 `VPATH`
+- `$(wildcard $(SRC)/*)` 会列出 `src` 下的所有条目 (含各子目录)，所以 `$(SRC):$(wildcard $(SRC)/*)` 相当于把 `SRC` 及其所有子目录一并加入 `VPATH`
 
 此时再次编译即可正常通过：
 
